@@ -69,8 +69,3 @@ irssi -c 127.0.0.1 -p 6667 -w mysecretpassword -n alice
 - [RFC 2812 - Internet Relay Chat: Architecture & Client Protocol](https://tools.ietf.org/html/rfc2812)
 - [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/)
 - Linux manual pages: `poll(2)`, `fcntl(2)`, `socket(2)`, `bind(2)`, `listen(2)`, `accept(2)`.
-
-### AI Usage Disclosure
-As required by 42 AI guidelines:
-- **Tasks Assisted**: AI was used to plan architecture, generate standard IRC numeric error code macros (`NumericReplies.hpp`), design class interfaces (`Server`, `Client`, `Channel`, `Parser`), and draft test scenarios.
-- **Validation**: All generated logic, C++98 compliance, socket handling, non-blocking flow, and IRC command edge cases were manually reviewed, compiled, and verified against subject specifications.
