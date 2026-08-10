@@ -10,6 +10,7 @@ static void handleSignal(int sig) {
 Server::Server(int port, const std::string &password)
     : _port(port), _password(password), _listenFd(-1) {
     signal(SIGINT, handleSignal);
+    signal(SIGQUIT, handleSignal);
     signal(SIGTERM, handleSignal);
     signal(SIGPIPE, SIG_IGN);
 }
@@ -72,6 +73,12 @@ void Server::initSocket() {
     pfd.revents = 0;
     _pollFds.push_back(pfd);
 
+    struct pollfd pfdStdin;
+    pfdStdin.fd = STDIN_FILENO;
+    pfdStdin.events = POLLIN;
+    pfdStdin.revents = 0;
+    _pollFds.push_back(pfdStdin);
+
     std::cout << "[Server] Listening on port " << _port << std::endl;
 }
 
@@ -91,7 +98,24 @@ void Server::run() {
 
             int currentFd = _pollFds[i].fd;
 
-            if (currentFd == _listenFd) {
+            if (currentFd == STDIN_FILENO) {
+                if (_pollFds[i].revents & (POLLIN | POLLHUP | POLLERR)) {
+                    char buffer[512];
+                    ssize_t bytesRead = read(STDIN_FILENO, buffer, sizeof(buffer));
+                    if (bytesRead <= 0) {
+                        std::cout << "\n[Server] Ctrl+D / EOF received. Shutting down server..." << std::endl;
+                        g_running = 0;
+                        break;
+                    }
+                    for (ssize_t b = 0; b < bytesRead; ++b) {
+                        if (buffer[b] == 4) { // Ctrl+D ASCII control character (EOT)
+                            std::cout << "\n[Server] Ctrl+D received. Shutting down server..." << std::endl;
+                            g_running = 0;
+                            break;
+                        }
+                    }
+                }
+            } else if (currentFd == _listenFd) {
                 if (_pollFds[i].revents & POLLIN) {
                     acceptNewClient();
                 }
